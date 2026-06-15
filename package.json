@@ -1,0 +1,26 @@
+{
+  "packageManager": "pnpm@11.6.0",
+  "scripts": {
+    "dev": "pnpm --dir frontend dev",
+    "build": "pnpm --dir frontend build",
+    "check": "pnpm --dir frontend check",
+    "prisma:generate": "pnpm exec prisma generate --schema prisma/schema.prisma",
+    "prisma:db:push": "pnpm exec prisma db push --schema prisma/schema.prisma",
+    "prisma:studio": "pnpm exec prisma studio --schema prisma/schema.prisma"
+  },
+  "devDependencies": {
+    "@types/pdfkit": "^0.17.6"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "pdfkit": "^0.19.1",
+    "prisma": "^6.19.3"
+  },
+  "allowScripts": {
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "@prisma/client@6.19.3": true
+  }
+}

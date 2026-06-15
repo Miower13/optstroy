@@ -1,0 +1,10 @@
+### # Файлы кэша эскизов Windows Thumbs.db Thumbs.db:encryptable ehthumbs.db ehthumbs_vista.db 
+# Файл дампа *.stackdump 
+# Файл конфигурации папки [Dd]esktop.ini 
+# Корзина используется для доступа к общим файлам $RECYCLE.BIN/ 
+# Файлы установщика Windows *.такси *.msi *.мсикс *.msm *.msp # Сочетания клавиш Windows *.link 
+node_modules
+.svelte-kit
+build
+.env
+frontend/.env

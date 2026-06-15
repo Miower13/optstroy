@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id    Int    @id @default(autoincrement())
+  name  String @unique @db.VarChar(50)
+  users User[]
+
+  @@map("roles")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique @db.VarChar(100)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  roleId       Int       @map("role_id")
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  client       Client?
+  employee     Employee?
+  role         Role      @relation(fields: [roleId], references: [id])
+
+  @@index([email])
+  @@index([email], map: "idx_users_email")
+  @@map("users")
+}
+
+model Client {
+  id               Int     @id @default(autoincrement())
+  userId           Int     @unique @map("user_id")
+  companyName      String? @map("company_name") @db.VarChar(255)
+  contactPersonFio String  @map("contact_person_fio") @db.VarChar(255)
+  phone            String? @db.VarChar(50)
+  deliveryAddress  String? @map("delivery_address")
+  user             User    @relation(fields: [userId], references: [id])
+  orders           Order[]
+
+  @@map("clients")
+}
+
+model Employee {
+  id       Int       @id @default(autoincrement())
+  userId   Int       @unique @map("user_id")
+  fio      String    @db.VarChar(255)
+  position String?   @db.VarChar(100)
+  arrivals Arrival[]
+  user     User      @relation(fields: [userId], references: [id])
+  orders   Order[]
+
+  @@map("employees")
+}
+
+model Category {
+  id               Int        @id @default(autoincrement())
+  name             String     @db.VarChar(100)
+  parentCategoryId Int?       @map("parent_category_id")
+  parent           Category?  @relation("CategoryTree", fields: [parentCategoryId], references: [id], onDelete: Restrict)
+  children         Category[] @relation("CategoryTree")
+  materials        Material[]
+
+  @@map("categories")
+}
+
+model Material {
+  id           Int           @id @default(autoincrement())
+  categoryId   Int           @map("category_id")
+  name         String        @db.VarChar(255)
+  description  String?
+  properties   Json?
+  unit         String        @db.VarChar(20)
+  price        Decimal       @db.Decimal(18, 2)
+  imageUrl     String?       @map("image_url")
+  isActive     Boolean       @default(true) @map("is_active")
+  arrivalItems ArrivalItem[]
+  category     Category      @relation(fields: [categoryId], references: [id])
+  orderItems   OrderItem[]
+  stock        Stock?
+
+  @@index([categoryId])
+  @@index([categoryId], map: "idx_materials_category_id")
+  @@map("materials")
+}
+
+model Stock {
+  materialId Int      @id @map("material_id")
+  quantity   Int      @default(0)
+  material   Material @relation(fields: [materialId], references: [id])
+
+  @@map("stock")
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  clientId    Int         @map("client_id")
+  managerId   Int?        @map("manager_id")
+  status      String      @default("создан") @db.VarChar(50)
+  totalAmount Decimal     @map("total_amount") @db.Decimal(18, 2)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+  items       OrderItem[]
+  client      Client      @relation(fields: [clientId], references: [id])
+  manager     Employee?   @relation(fields: [managerId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([createdAt], map: "idx_orders_created_at")
+  @@index([status], map: "idx_orders_status")
+  @@map("orders")
+}
+
+model OrderItem {
+  id            Int      @id @default(autoincrement())
+  orderId       Int      @map("order_id")
+  materialId    Int      @map("material_id")
+  quantity      Int
+  priceAtMoment Decimal  @map("price_at_moment") @db.Decimal(18, 2)
+  sumAtMoment   Decimal  @map("sum_at_moment") @db.Decimal(18, 2)
+  material      Material @relation(fields: [materialId], references: [id])
+  order         Order    @relation(fields: [orderId], references: [id])
+
+  @@map("order_items")
+}
+
+model Arrival {
+  id           Int           @id @default(autoincrement())
+  employeeId   Int           @map("employee_id")
+  documentInfo String?       @map("document_info") @db.VarChar(255)
+  supplier     String?       @db.VarChar(255)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamp(6)
+  items        ArrivalItem[]
+  employee     Employee      @relation(fields: [employeeId], references: [id])
+
+  @@map("arrivals")
+}
+
+model ArrivalItem {
+  id         Int      @id @default(autoincrement())
+  arrivalId  Int      @map("arrival_id")
+  materialId Int      @map("material_id")
+  quantity   Int
+  arrival    Arrival  @relation(fields: [arrivalId], references: [id])
+  material   Material @relation(fields: [materialId], references: [id])
+
+  @@map("arrival_items")
+}
